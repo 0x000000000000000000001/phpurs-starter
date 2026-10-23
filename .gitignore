@@ -1,10 +1,7 @@
-output/
-output.bak/
+/output/
+/output.bak/
 /.spago/
 /node_modules/
-spago.lock
+/vendor/
 .DS_Store
-.spago
-output
-output.bak
 .psc-ide-port

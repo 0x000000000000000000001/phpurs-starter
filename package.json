@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "description": "Starter template for compiling PureScript to PHP",
   "scripts": {
-    "build": "spago build --backend-args \"--main Main\"",
-    "start": "npm run build && composer update && php -r \"require 'vendor/autoload.php'; require 'output/main.php';\""
+    "build": "spago build",
+    "start": "php output/Main/main.mod.php"
   },
   "dependencies": {
     "phpurs": "latest"
   },
   "devDependencies": {
-    "purescript": "github:0x000000000000000000001/purescript-npm"
+    "purescript": "github:0x000000000000000000001/purescript-npm",
+    "spago": "1.0.4"
   }
 }
