@@ -1,16 +1,15 @@
 {
   "name": "phpurs-starter",
   "version": "1.0.0",
-  "description": "Starter template for compiling PureScript to PHP",
+  "description": "Starter template for compiling PureScript to PHP 8.4+ with phpurs",
   "scripts": {
-    "build": "spago build",
+    "fetch": "spago fetch",
+    "build": "phpurs --main Main --autoload-path vendor/autoload.php",
+    "bundle": "phpurs --main Main --bundle-only --autoload-path vendor/autoload.php",
     "start": "php output/Main/main.mod.php"
   },
-  "dependencies": {
-    "phpurs": "latest"
-  },
   "devDependencies": {
-    "purescript": "github:0x000000000000000000001/purescript-npm",
+    "phpurs": "0.1.1",
     "spago": "1.0.4"
   }
 }

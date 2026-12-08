@@ -1,52 +1,65 @@
 # phpurs-starter
 
-A minimal PureScript application compiled to PHP. `src/Main.purs` prints
-`Hello, PHP from PureScript!`.
+A minimal PureScript application compiled to **PHP 8.4+** with [`phpurs`](https://github.com/0x000000000000000000001/phpurs) (`prelude` + `effect` + `console` + Composer wiring). `src/Main.purs` prints `Hello, PHP from PureScript!`.
 
-## Requirements
+> **Want a zero-dependency project without Spago or Composer?** Run `phpurs init hello && cd hello && phpurs --main Main && php output/Main/main.mod.php`.
 
-Use Node.js/npm, PHP 8.4 or newer, and Composer. Before building, prepare a
-PHPurs launcher and the custom PureScript compiler that produces typed CoreFn;
-see the [compiler setup instructions](https://github.com/0x000000000000000000001/phpurs#build-the-backend). Both `phpurs` and that fork's
-`purs` executable must be available to Spago. The standard PureScript compiler is
-not interchangeable with this fork.
+## Prerequisites
 
-`package.json` declares the npm PHPurs package, the custom compiler's Git package,
-and Spago. Installing those dependencies may run their own installation/build
-scripts; this template does not bootstrap the compiler workspace. For a prepared
-local toolchain, put its launcher directories on `PATH` and set
-`workspace.backend.cmd` to the local PHPurs launcher if necessary. Verify which
-`purs` Spago selects, including executables installed in `node_modules/.bin`.
+- **PHP 8.4+** (`php -v`; PHP 8.5 with Zend OPcache JIT gives the best throughput)
+- **[`phpurs`](https://github.com/0x000000000000000000001/phpurs)** standalone native binary (embeds `mu` and `purescript-backend-optimizer` — **no `purs` fork required**):
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/0x000000000000000000001/phpurs/main/install.sh | sh
+  ```
+- **[Spago](https://github.com/purescript/spago)** (to fetch the PureScript packages listed in `spago.yaml` once into `.spago/`)
+- **Composer** (optional — needed once you add PHP packages or `Aff`/Revolt)
 
-## Install, build, and run
+## Build and run
 
-Run these commands from this directory:
+```bash
+spago fetch
+phpurs --main Main --autoload-path vendor/autoload.php
+php output/Main/main.mod.php
+```
 
-```sh
+To emit a single self-contained PHP file instead of modular files:
+
+```bash
+phpurs --main Main --bundle-only --autoload-path vendor/autoload.php
+php output/Main/main.bundle.php
+```
+
+### Optional npm workflow (no global install)
+
+If you prefer keeping `phpurs` and `spago` local to `node_modules/`:
+
+```bash
 npm install
+npm run fetch
 npm run build
-composer install
 npm start
 ```
 
-Build before installing Composer dependencies: PHPurs generates
-`output/composer.json`, which the root `composer.json` uses as the local
-`phpurs/lib-deps` package. On the first install, Composer creates a lockfile;
-subsequent installs use it. When the generated PHP requirements change, resolve
-that change explicitly with `composer update phpurs/lib-deps --with-dependencies`.
+## Composer integration
 
-`npm start` only runs `output/Main/main.mod.php`. That generated entrypoint loads
-`vendor/autoload.php` when present. Rebuild with `npm run build` after changing
-PureScript source. Commit `package-lock.json`, `spago.lock`, and `composer.lock`
-in applications created from this template to retain resolved dependency versions.
+When your project or `phpurs-*` dependencies require PHP packages (such as `revolt/event-loop`, `amphp/http-client`, or `amphp/postgres`), `phpurs` merges them into `output/composer.json` (`phpurs/lib-deps`). The root `composer.json` already references `output/` as a local path repository:
 
-## Adding dependencies
+```bash
+phpurs --main Main --autoload-path vendor/autoload.php
+composer install
+php output/Main/main.mod.php
+```
 
-`spago.yaml` includes the three PHP FFI overrides used by this example:
-`prelude`, `effect`, and `console`. Add overrides for further dependencies that
-need PHP foreign implementations; packages written entirely in PureScript can
-come from the registry package set. Keep build flags in `workspace.backend.args`
-and application PHP requirements in the root `composer.json`.
+When generated PHP requirements change, refresh them with:
 
-`output/`, `.spago/`, `node_modules/`, and `vendor/` are generated or installed
-files. Edit `src/` and the root configuration files instead.
+```bash
+composer update phpurs/lib-deps --with-dependencies
+```
+
+## Adding dependencies and FFI
+
+- Pure PureScript packages come straight from the PureScript registry package set in `spago.yaml`.
+- Libraries with JavaScript FFI (`prelude`, `effect`, `console`, `arrays`, `strings`, `aff`, …) use their `phpurs-*` port in `workspace.extraPackages`.
+- For custom PHP FFI, place an ordinary PHP 8 file `<Module>.php` right beside `<Module>.purs` — see [Writing Idiomatic PHP FFI](https://github.com/0x000000000000000000001/phpurs/blob/main/docs/ffi-idiomatic.md) and the [Quickstart](https://github.com/0x000000000000000000001/phpurs/blob/main/docs/quickstart.md).
+
+`output/`, `.spago/`, `node_modules/`, and `vendor/` are generated or installed directories.

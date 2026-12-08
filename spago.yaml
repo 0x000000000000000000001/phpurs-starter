@@ -7,7 +7,7 @@ package:
 
 workspace:
   packageSet:
-    registry: 77.7.0
+    registry: 77.10.1
   extraPackages:
     prelude:
       git: "https://github.com/0x000000000000000000001/phpurs-prelude.git"
