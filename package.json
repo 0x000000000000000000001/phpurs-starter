@@ -4,8 +4,8 @@
   "description": "Starter template for compiling PureScript to PHP 8.4+ with phpurs",
   "scripts": {
     "fetch": "spago fetch",
-    "build": "phpurs --main Main --autoload-path vendor/autoload.php",
-    "bundle": "phpurs --main Main --bundle-only --autoload-path vendor/autoload.php",
+    "build": "phpurs --main Main",
+    "bundle": "phpurs --main Main --bundle-only",
     "start": "php output/Main/main.mod.php"
   },
   "devDependencies": {

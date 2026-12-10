@@ -1,6 +1,6 @@
 # phpurs-starter
 
-A minimal PureScript application compiled to **PHP 8.4+** with [`phpurs`](https://github.com/0x000000000000000000001/phpurs) (`prelude` + `effect` + `console` + Composer wiring). `src/Main.purs` prints `Hello, PHP from PureScript!`.
+A minimal PureScript application compiled to **PHP 8.4+** with [`phpurs`](https://github.com/0x000000000000000000001/phpurs) (`prelude` + `effect` + `console`, zero Composer required). `src/Main.purs` prints `Hello, PHP from PureScript!`.
 
 > **Want a zero-dependency project without Spago or Composer?** Run `phpurs init hello && cd hello && phpurs --main Main && php output/Main/main.mod.php`.
 
@@ -12,20 +12,20 @@ A minimal PureScript application compiled to **PHP 8.4+** with [`phpurs`](https:
   curl -fsSL https://raw.githubusercontent.com/0x000000000000000000001/phpurs/main/install.sh | sh
   ```
 - **[Spago](https://github.com/purescript/spago)** (to fetch the PureScript packages listed in `spago.yaml` once into `.spago/`)
-- **Composer** (optional, needed once you add PHP packages or `Aff`/Revolt)
+- **Composer** (optional, only needed if your own PHP FFI uses third-party Composer packages such as Amp v3, Symfony, or Doctrine)
 
 ## Build and run
 
 ```bash
 spago fetch
-phpurs --main Main --autoload-path vendor/autoload.php
+phpurs --main Main
 php output/Main/main.mod.php
 ```
 
 To emit a single self-contained PHP file instead of modular files:
 
 ```bash
-phpurs --main Main --bundle-only --autoload-path vendor/autoload.php
+phpurs --main Main --bundle-only
 php output/Main/main.bundle.php
 ```
 
@@ -42,19 +42,15 @@ npm start
 
 ## Composer integration
 
-When your project or `phpurs-*` dependencies require PHP packages (such as `revolt/event-loop`, `amphp/http-client`, or `amphp/postgres`), `phpurs` merges them into `output/composer.json` (`phpurs/lib-deps`). The root `composer.json` already references `output/` as a local path repository:
+PureScript libraries (including `aff`, `uuid`, `node-fs`, and `node-http`) run with zero Composer dependencies. If you add PHP packages via Composer in your own project:
 
 ```bash
-phpurs --main Main --autoload-path vendor/autoload.php
-composer install
+composer require amphp/http-client
+phpurs --main Main
 php output/Main/main.mod.php
 ```
 
-When generated PHP requirements change, refresh them with:
-
-```bash
-composer update phpurs/lib-deps --with-dependencies
-```
+`phpurs` automatically loads `vendor/autoload.php` when present (relative to the project root, or at the path passed to `--autoload-path`), and `phpurs-aff` automatically shares `\Revolt\EventLoop` whenever Amp/Revolt is installed.
 
 ## Adding dependencies and FFI
 
