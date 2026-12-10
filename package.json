@@ -9,7 +9,7 @@
     "start": "php output/Main/main.mod.php"
   },
   "devDependencies": {
-    "phpurs": "0.1.1",
+    "phpurs": "^1.0.0",
     "spago": "1.0.4"
   }
 }
